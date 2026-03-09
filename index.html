@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⛏️ CRYPTO MINING EMPIRE - Complete Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0e27 0%, #141829 50%, #1a1f3a 100%);
+            min-height: 100vh;
+            color: #00ff88;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            display: flex;
+            height: 100vh;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        /* ===== LEFT PANEL - MINING DISPLAY ===== */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mining-display {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mining-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        .mining-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px #00ff88;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mining-emoji {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: spin 3s linear infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes spin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .crypto-name {
+            font-size: 32px;
+            color: #ffff00;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #ffff00;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hash-rate {
+            font-size: 18px;
+            color: #00ff88;
+            margin: 15px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hash-rate strong {
+            color: #ffff00;
+            font-size: 22px;
+        }
+
+        .mining-progress {
+            width: 100%;
+            max-width: 400px;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mining-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ffff, #ff00ff);
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        }
+
+        .block-info {
+            font-size: 13px;
+            color: #888;
+            position: relative;
+            z-index: 2;
+            margin-top: 10px;
+        }
+
+        /* ===== CENTER PANEL - MINERS & STATS ===== */
+        .center-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .header-bar {
+            background: linear-gradient(90deg, #00ff88, #00ffff);
+            color: #000;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .header-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .header-stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .header-stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .miners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .miner-card {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15) 0%, rgba(0, 212, 255, 0.15) 100%);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .miner-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ff88, #00ffff, #ff00ff, #00ff88);
+            background-size: 400% 400%;
+            border-radius: 10px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            animation: gradient 3s ease infinite;
+        }
+
+        .miner-card:hover::before {
+            opacity: 0.3;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .miner-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .miner-emoji {
+            font-size: 40px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .miner-name {
+            font-size: 13px;
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .miner-power {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .miner-hash {
+            font-size: 12px;
+            color: #ffff00;
+            font-weight: bold;
+            padding: 5px;
+            background: rgba(255, 255, 0, 0.1);
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .miner-btn {
+            width: 100%;
+            padding: 6px;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            border: none;
+            color: #000;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11px;
+            transition: all 0.3s;
+        }
+
+        .miner-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        /* ===== RIGHT PANEL - UPGRADES & INFO ===== */
+        .right-panel {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .panel-box {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #00ff88;
+            padding-bottom: 8px;
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .upgrade-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .upgrade-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid #00aa88;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upgrade-item:hover:not(.locked) {
+            background: rgba(0, 255, 136, 0.2);
+            transform: translateX(3px);
+        }
+
+        .upgrade-item.locked {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .upgrade-name {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .upgrade-desc {
+            color: #666;
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-cost {
+            color: #ffff00;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            font-size: 12px;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #00ff88;
+        }
+
+        .stat-value {
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        /* ===== BUTTONS ===== */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ff0000);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 0 25px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 0 25px rgba(102, 126, 234, 0.5);
+        }
+
+        /* ===== NOTIFICATIONS ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #00ff88, #00d4ff);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            max-width: 300px;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ff6b6b, #ff0000);
+            color: white;
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffd93d, #ff8800);
+            color: #000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .floating-text {
+            position: fixed;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatUp 2s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00d4ff;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0a0e27, #141829);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 450px;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #00ffff;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px #00ff88;
+        }
+
+        .modal-text {
+            color: #888;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        @media (max-width: 1400px) {
+            .main-wrapper {
+                flex-direction: column;
+            }
+
+            .right-panel {
+                width: 100%;
+                max-height: 300px;
+            }
+
+            .miners-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="mining-display">
+                <div class="mining-title">⛏️ MINING POWER</div>
+                <div class="mining-emoji" id="miningEmoji">⛏️</div>
+                <div class="crypto-name" id="cryptoName">BITCOIN</div>
+                <div class="hash-rate">
+                    Hash Rate: <strong id="hashRate">0</strong> H/s
+                </div>
+                <div class="mining-progress">
+                    <div class="mining-fill" id="miningBar"></div>
+                </div>
+                <div class="block-info" id="blockInfo">Block: 0 | Difficulty: 1</div>
+            </div>
+        </div>
+
+        <!-- CENTER PANEL -->
+        <div class="center-panel">
+            <div class="header-bar">
+                <div class="header-stat">
+                    <span class="header-stat-label">💰 BALANCE</span>
+                    <span class="header-stat-value" id="balance">5000.0000</span>
+                </div>
+                <div class="header-stat">
+                    <span class="header-stat-label">⚡ POWER</span>
+                    <span class="header-stat-value" id="totalPower">0</span>
+                </div>
+                <div class="header-stat">
+                    <span class="header-stat-label">📈 H/S</span>
+                    <span class="header-stat-value" id="hps">0</span>
+                </div>
+                <div class="header-stat">
+                    <span class="header-stat-label">💡 TOTAL</span>
+                    <span class="header-stat-value" id="totalMined">0.0000</span>
+                </div>
+            </div>
+
+            <div class="miners-grid" id="minersGrid"></div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+            <!-- MINING INFO -->
+            <div class="panel-box">
+                <div class="panel-title">📊 MINING INFO</div>
+                <div class="upgrade-list">
+                    <div class="stat-row">
+                        <span class="stat-label">Current Coin:</span>
+                        <span class="stat-value" id="currentCoin">BTC</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Miners Active:</span>
+                        <span class="stat-value" id="activeMiners">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Efficiency:</span>
+                        <span class="stat-value" id="efficiency">100%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Time Played:</span>
+                        <span class="stat-value" id="timePlayed">0s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPGRADES -->
+            <div class="panel-box">
+                <div class="panel-title">🔧 UPGRADES</div>
+                <div class="upgrade-list" id="upgradesList"></div>
+            </div>
+
+            <!-- ACHIEVEMENTS -->
+            <div class="panel-box">
+                <div class="panel-title">🏆 ACHIEVEMENTS</div>
+                <div class="upgrade-list" id="achievementsList"></div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="panel-box">
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="switchCoin()">🔄 SWITCH COIN</button>
+                    <button class="btn btn-secondary" onclick="saveGame()">💾 SAVE</button>
+                    <button class="btn btn-danger" onclick="resetGame()">🔄 RESET GAME</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WELCOME MODAL -->
+    <div class="modal active" id="welcomeModal">
+        <div class="modal-content">
+            <div class="modal-title">⛏️ WELCOME TO CRYPTO MINING</div>
+            <div class="modal-text">
+                <p>You're about to start your cryptocurrency mining journey!</p>
+                <p>💰 Starting Balance: <strong style="color: #ffff00;">$5000</strong></p>
+                <p>Buy miners, upgrade them, and earn crypto coins.</p>
+                <p>Switch between different coins to maximize profits.</p>
+                <p style="margin-top: 15px; font-weight: bold; color: #00ff88;">Good luck, miner! 🚀</p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="document.getElementById('welcomeModal').classList.remove('active')">START MINING</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== GAME STATE ==========
+        const game = {
+            balance: 5000,  // ✅ НАЧАЛЬНЫЙ БАЛАНС 5000$
+            totalMined: 0,
+            timePlayed: 0,
+            currentCoin: 'BTC',
+            miners: [],
+            upgrades: {},
+            achievements: {},
+            efficiency: 100,
+            blocksMined: 0,
+            difficulty: 1
+        };
+
+        const miners = {
+            basic: {
+                name: 'Basic Miner',
+                emoji: '⚒️',
+                cost: 50,
+                power: 1,
+                hps: 0.5,
+                color: '#00ff88',
+                upgradeCost: 30
+            },
+            advanced: {
+                name: 'Advanced Miner',
+                emoji: '🔨',
+                cost: 200,
+                power: 5,
+                hps: 3,
+                color: '#00d4ff',
+                upgradeCost: 100
+            },
+            professional: {
+                name: 'Professional Rig',
+                emoji: '⚙️',
+                cost: 500,
+                power: 15,
+                hps: 10,
+                color: '#ff00ff',
+                upgradeCost: 250
+            },
+            industrial: {
+                name: 'Industrial Farm',
+                emoji: '🏭',
+                cost: 1500,
+                power: 40,
+                hps: 35,
+                color: '#ffff00',
+                upgradeCost: 600
+            },
+            quantum: {
+                name: 'Quantum Miner',
+                emoji: '🌌',
+                cost: 5000,
+                power: 100,
+                hps: 100,
+                color: '#00ffff',
+                upgradeCost: 1500
+            }
+        };
+
+        const coins = {
+            BTC: { name: 'Bitcoin', emoji: '₿', value: 1 },
+            ETH: { name: 'Ethereum', emoji: '◆', value: 0.5 },
+            LTC: { name: 'Litecoin', emoji: '◿', value: 0.3 },
+            DOGE: { name: 'Dogecoin', emoji: '🐕', value: 0.1 }
+        };
+
+        const upgrades = {
+            cooling: { name: '❄️ Better Cooling', desc: '+10% efficiency', cost: 300, effect: 'efficiency' },
+            power: { name: '⚡ Power Boost', desc: '+20% speed', cost: 500, effect: 'speed' },
+            maintenance: { name: '🔧 Maintenance', desc: '+5% efficiency', cost: 200, effect: 'efficiency' },
+            solar: { name: '☀️ Solar Panels', desc: '-20% power cost', cost: 1000, effect: 'efficiency' }
+        };
+
+        const achievements = {
+            firstMiner: { name: '🎯 First Miner', desc: 'Buy your first miner', unlocked: false },
+            hundred: { name: '💯 Century', desc: 'Mine 100 coins', unlocked: false },
+            thousand: { name: '🎊 Thousand', desc: 'Mine 1000 coins', unlocked: false },
+            richMiner: { name: '💰 Rich Miner', desc: 'Have 10,000 balance', unlocked: false },
+            diversified: { name: '🔄 Diversified', desc: 'Mine all 4 coins', unlocked: false },
+            powerhouse: { name: '⚡ Powerhouse', desc: 'Have 1000 total power', unlocked: false },
+            speedKing: { name: '🚀 Speed King', desc: 'Achieve 1000 H/S', unlocked: false }
+        };
+
+        // ========== INITIALIZATION ==========
+        function init() {
+            loadGame();
+            startGameLoop();
+            renderMiners();
+            renderUpgrades();
+            renderAchievements();
+            updateDisplay();
+        }
+
+        // ========== GAME LOOP ==========
+        function startGameLoop() {
+            setInterval(() => {
+                // Calculate mining
+                let hashRate = 0;
+                let totalPower = 0;
+
+                game.miners.forEach(miner => {
+                    const minerType = miners[miner.type];
+                    const upgrades = miner.level || 0;
+                    const power = (minerType.hps + upgrades * 0.5) * (game.efficiency / 100) * coins[game.currentCoin].value;
+                    hashRate += minerType.hps + upgrades * 0.5;
+                    totalPower += minerType.power;
+
+                    miner.miningProgress = (miner.miningProgress || 0) + power;
+                });
+
+                // Complete blocks
+                while (game.miners.length > 0 && game.miners.some(m => m.miningProgress > game.difficulty)) {
+                    const miner = game.miners.find(m => m.miningProgress > game.difficulty);
+                    if (miner) {
+                        miner.miningProgress -= game.difficulty;
+                        const reward = coins[game.currentCoin].value * (1 + game.miners.filter(m => m.type === miner.type).length * 0.05);
+                        game.balance += reward;
+                        game.totalMined += reward;
+                        game.blocksMined++;
+                        game.difficulty = Math.max(1, Math.floor(game.blocksMined / 100) + 1);
+
+                        createFloatingText(`+${reward.toFixed(4)}`, 'rgba(0, 255, 136, 0.8)');
+                    } else {
+                        break;
+                    }
+                }
+
+                game.timePlayed++;
+                updateDisplay();
+                checkAchievements();
+
+                // Auto-save every 30 seconds
+                if (game.timePlayed % 30 === 0) {
+                    saveGame();
+                }
+            }, 1000);
+
+            // Update bar every 100ms
+            setInterval(() => {
+                let progress = 0;
+                game.miners.forEach(miner => {
+                    progress += (miner.miningProgress || 0) / game.difficulty;
+                });
+                progress = Math.min(100, (progress / Math.max(1, game.miners.length)) * 100);
+                document.getElementById('miningBar').style.width = progress + '%';
+            }, 100);
+        }
+
+        // ========== MINER MANAGEMENT ==========
+        function buyMiner(minerType) {
+            const minerData = miners[minerType];
+            if (game.balance < minerData.cost) {
+                showNotification(`Need $${minerData.cost} balance!`, 'error');
+                return;
+            }
+
+            game.balance -= minerData.cost;
+            game.miners.push({
+                type: minerType,
+                level: 0,
+                miningProgress: 0
+            });
+
+            showNotification(`✨ Bought ${minerData.name}!`, 'success');
+            renderMiners();
+            checkAchievements();
+            saveGame();
+        }
+
+        function upgradeMiner(index) {
+            const miner = game.miners[index];
+            const minerData = miners[miner.type];
+            const cost = minerData.upgradeCost * (miner.level + 1);
+
+            if (game.balance < cost) {
+                showNotification(`Need $${cost} balance!`, 'error');
+                return;
+            }
+
+            game.balance -= cost;
+            miner.level++;
+
+            showNotification(`⚡ Upgraded Miner to Level ${miner.level}!`, 'success');
+            renderMiners();
+            saveGame();
+        }
+
+        function removeMiner(index) {
+            const miner = game.miners[index];
+            const minerData = miners[miner.type];
+            game.balance += minerData.cost * 0.5;
+            game.miners.splice(index, 1);
+
+            showNotification('🗑️ Miner removed!', 'warning');
+            renderMiners();
+            saveGame();
+        }
+
+        function renderMiners() {
+            const grid = document.getElementById('minersGrid');
+            grid.innerHTML = '';
+
+            Object.keys(miners).forEach(type => {
+                const minerData = miners[type];
+                const owned = game.miners.filter(m => m.type === type).length;
+
+                const card = document.createElement('div');
+                card.className = 'miner-card';
+                card.innerHTML = `
+                    <span class="miner-emoji">${minerData.emoji}</span>
+                    <div class="miner-name">${minerData.name}</div>
+                    <div class="miner-power">⚡ ${minerData.power} Power</div>
+                    <div class="miner-hash">📊 ${minerData.hps} H/S</div>
+                    <div style="font-size: 11px; color: #00ff88; margin-bottom: 5px;">Owned: ${owned}</div>
+                    <button class="miner-btn" onclick="buyMiner('${type}')" style="
+                        background: linear-gradient(135deg, #00ff88, #00d4ff);
+                        margin-bottom: 5px;
+                    ">
+                        💰 $${minerData.cost}
+                    </button>
+                    ${owned > 0 ? `
+                    <button class="miner-btn" onclick="upgradeMiner(${game.miners.findIndex(m => m.type === type)})" style="
+                        background: linear-gradient(135deg, #ff00ff, #ffff00);
+                        margin-bottom: 5px;
+                        font-size: 10px;
+                    ">
+                        ⬆️ $${minerData.upgradeCost * (game.miners.find(m => m.type === type).level + 1)}
+                    </button>
+                    <button class="miner-btn" onclick="removeMiner(${game.miners.findIndex(m => m.type === type)})" style="
+                        background: #ff6b6b;
+                    ">
+                        🗑️ SELL
+                    </button>
+                    ` : ''}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ========== UPGRADES SYSTEM ==========
+        function buyUpgrade(upgradeKey) {
+            const upgrade = upgrades[upgradeKey];
+            if (game.balance < upgrade.cost) {
+                showNotification(`Need $${upgrade.cost} balance!`, 'error');
+                return;
+            }
+
+            game.balance -= upgrade.cost;
+            game.upgrades[upgradeKey] = (game.upgrades[upgradeKey] || 0) + 1;
+
+            if (upgrade.effect === 'efficiency') {
+                game.efficiency += 5;
+            } else if (upgrade.effect === 'speed') {
+                game.miners.forEach(m => m.level += 1);
+            }
+
+            showNotification(`✨ Bought ${upgrade.name}!`, 'success');
+            renderUpgrades();
+            saveGame();
+        }
+
+        function renderUpgrades() {
+            const container = document.getElementById('upgradesList');
+            container.innerHTML = '';
+
+            Object.entries(upgrades).forEach(([key, upgrade]) => {
+                const canAfford = game.balance >= upgrade.cost;
+                const el = document.createElement('div');
+                el.className = `upgrade-item ${canAfford ? '' : 'locked'}`;
+                el.innerHTML = `
+                    <div class="upgrade-name">${upgrade.name} (${game.upgrades[key] || 0})</div>
+                    <div class="upgrade-desc">${upgrade.desc}</div>
+                    <div class="upgrade-cost">
+                        <span>💰 $${upgrade.cost}</span>
+                    </div>
+                `;
+                el.onclick = () => canAfford && buyUpgrade(key);
+                container.appendChild(el);
+            });
+        }
+
+        // ========== ACHIEVEMENTS ==========
+        function checkAchievements() {
+            if (!achievements.firstMiner.unlocked && game.miners.length >= 1) {
+                unlockAchievement('firstMiner');
+            }
+            if (!achievements.hundred.unlocked && game.totalMined >= 100) {
+                unlockAchievement('hundred');
+            }
+            if (!achievements.thousand.unlocked && game.totalMined >= 1000) {
+                unlockAchievement('thousand');
+            }
+            if (!achievements.richMiner.unlocked && game.balance >= 10000) {
+                unlockAchievement('richMiner');
+            }
+            if (!achievements.powerhouse.unlocked && getTotalPower() >= 1000) {
+                unlockAchievement('powerhouse');
+            }
+            if (!achievements.speedKing.unlocked && getTotalHashRate() >= 1000) {
+                unlockAchievement('speedKing');
+            }
+        }
+
+        function unlockAchievement(key) {
+            const ach = achievements[key];
+            ach.unlocked = true;
+            showNotification(`🏆 ${ach.name}: ${ach.desc}`, 'success');
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById('achievementsList');
+            container.innerHTML = '';
+
+            Object.entries(achievements).forEach(([key, ach]) => {
+                const el = document.createElement('div');
+                el.className = 'upgrade-item';
+                el.style.opacity = ach.unlocked ? '1' : '0.4';
+                el.innerHTML = `
+                    <div class="upgrade-name" style="color: ${ach.unlocked ? '#00ff88' : '#666'};">${ach.name}</div>
+                    <div class="upgrade-desc">${ach.desc}</div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // ========== COIN SWITCHING ==========
+        function switchCoin() {
+            const coinKeys = Object.keys(coins);
+            const currentIndex = coinKeys.indexOf(game.currentCoin);
+            game.currentCoin = coinKeys[(currentIndex + 1) % coinKeys.length];
+
+            const coin = coins[game.currentCoin];
+            document.getElementById('cryptoName').textContent = coin.name;
+            document.getElementById('miningEmoji').textContent = coin.emoji;
+
+            showNotification(`🔄 Switched to ${coin.name}!`, 'info');
+            saveGame();
+        }
+
+        // ========== UTILITIES ==========
+        function getTotalPower() {
+            return game.miners.reduce((sum, miner) => {
+                return sum + miners[miner.type].power;
+            }, 0);
+        }
+
+        function getTotalHashRate() {
+            return game.miners.reduce((sum, miner) => {
+                return sum + (miners[miner.type].hps + (miner.level || 0) * 0.5);
+            }, 0);
+        }
+
+        function updateDisplay() {
+            const totalHashRate = getTotalHashRate();
+            const totalPower = getTotalPower();
+
+            document.getElementById('balance').textContent = game.balance.toFixed(4);
+            document.getElementById('totalMined').textContent = game.totalMined.toFixed(4);
+            document.getElementById('hashRate').textContent = totalHashRate.toFixed(1);
+            document.getElementById('totalPower').textContent = totalPower;
+            document.getElementById('hps').textContent = totalHashRate.toFixed(1);
+            document.getElementById('efficiency').textContent = game.efficiency + '%';
+            document.getElementById('activeMiners').textContent = game.miners.length;
+            document.getElementById('currentCoin').textContent = game.currentCoin;
+            document.getElementById('blockInfo').textContent = `Blocks: ${game.blocksMined} | Difficulty: ${game.difficulty}`;
+
+            const hours = Math.floor(game.timePlayed / 3600);
+            const minutes = Math.floor((game.timePlayed % 3600) / 60);
+            const seconds = game.timePlayed % 60;
+            document.getElementById('timePlayed').textContent = 
+                (hours > 0 ? hours + 'h ' : '') + 
+                (minutes > 0 ? minutes + 'm ' : '') + 
+                seconds + 's';
+        }
+
+        function createFloatingText(text, color) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = text;
+            el.style.left = Math.random() * 50 + 25 + '%';
+            el.style.top = '50%';
+            el.style.color = color;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 2000);
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // ========== SAVE/LOAD ==========
+        function saveGame() {
+            localStorage.setItem('cryptoMiningEmpire', JSON.stringify(game));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('cryptoMiningEmpire');
+            if (saved) {
+                Object.assign(game, JSON.parse(saved));
+            } else {
+                // Установить начальный баланс 5000 если нет сохраненной игры
+                game.balance = 5000;
+            }
+        }
+
+        function resetGame() {
+            if (confirm('Reset entire game? This cannot be undone!')) {
+                localStorage.removeItem('cryptoMiningEmpire');
+                location.reload();
+            }
+        }
+
+        // ========== START GAME ==========
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
